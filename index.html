@@ -4,201 +4,597 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101b16">
+<meta name="theme-color" content="#101a14">
 <title>IsrofYo‘q</title>
+
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
+
 <style>
+:root {
+ --bg:#101a14;
+ --panel:#1b2920;
+ --panel2:#24362a;
+ --green:#a4efb3;
+ --text:#f4f8f4;
+ --muted:#9aab9f;
+ --red:#ff7979;
+ --yellow:#ffd17b;
+}
 *{box-sizing:border-box}
 body{
- margin:0;background:#101b16;color:#f4f8f4;
- font-family:Arial,sans-serif;padding:20px;
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
 }
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:800;color:#a5f2b5}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{
+ max-width:650px;
+ margin:auto;
+ padding:20px 18px 100px;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ color:var(--green);
+}
 .logo span{color:white}
-.profile{background:#26372e;padding:12px;border-radius:50%}
-h1{font-size:29px;margin:30px 0 5px}
-.muted{color:#9aada0;font-size:14px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
-.card{background:#1d2b23;padding:18px;border-radius:20px}
-.number{font-size:28px;font-weight:bold;margin-top:12px}
-.green{color:#9df1ad}
-.warning{color:#ffca75}
-.section{display:flex;justify-content:space-between;align-items:center;margin:25px 0 14px}
-button{border:0;cursor:pointer;font-weight:bold}
-.add{background:#a5f2b5;color:#122018;padding:14px 18px;border-radius:14px}
-.product{background:#1d2b23;border-radius:17px;padding:15px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}
-.product small{color:#aabbb0}
-.tag{font-size:11px;color:#a5f2b5}
-input{width:100%;padding:14px;background:#1d2b23;color:white;border:1px solid #34473a;border-radius:12px;margin:8px 0}
-.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}
-.modalbox{background:#1d2b23;padding:22px;border-radius:22px;width:100%;max-width:420px}
-.close{background:#34473a;color:white;padding:12px;border-radius:10px}
-.actions{display:flex;gap:10px;margin-top:12px}
+.avatar{
+ width:43px;height:43px;
+ border-radius:50%;
+ background:var(--panel2);
+ display:grid;place-items:center;
+}
+h1{font-size:29px;margin:30px 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:25px 0;
+}
+.stat{
+ background:var(--panel);
+ padding:17px;
+ border-radius:20px;
+ border:1px solid #2a3a2f;
+}
+.stat strong{
+ display:block;
+ font-size:29px;
+ margin-top:12px;
+}
+.green{color:var(--green)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.section{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin:27px 0 15px;
+}
+.section h2{font-size:19px;margin:0 0 5px}
+.primary{
+ border:0;
+ border-radius:13px;
+ background:var(--green);
+ color:#102017;
+ font-weight:bold;
+ padding:13px 16px;
+}
+.search{
+ width:100%;
+ background:var(--panel);
+ border:1px solid #35483a;
+ border-radius:14px;
+ padding:15px;
+ color:white;
+ outline:none;
+ margin-bottom:15px;
+}
+.product{
+ background:var(--panel);
+ border:1px solid #2b3c30;
+ border-radius:17px;
+ padding:13px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+ margin-bottom:11px;
+}
+.product img{
+ width:64px;height:64px;
+ object-fit:contain;
+ border-radius:12px;
+ background:#fff;
+}
+.product-info{flex:1;min-width:0}
+.product-info b{display:block;margin-bottom:6px}
+.product-info small{color:var(--muted)}
+.status{
+ display:inline-block;
+ font-size:11px;
+ margin-top:7px;
+}
+.delete{
+ border:0;
+ background:#3a2828;
+ color:#ff9999;
+ border-radius:10px;
+ padding:10px;
+}
+.empty{
+ text-align:center;
+ padding:35px 15px;
+ color:var(--muted);
+ background:var(--panel);
+ border-radius:18px;
+}
+nav{
+ position:fixed;
+ bottom:0;left:0;right:0;
+ display:flex;
+ justify-content:space-around;
+ background:#17251c;
+ padding:14px 5px;
+ border-top:1px solid #2b3a30;
+ z-index:5;
+}
+nav button{
+ background:none;
+ border:0;
+ color:var(--muted);
+ font-size:12px;
+}
+nav button.active{color:var(--green)}
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000c;
+ z-index:10;
+ align-items:flex-end;
+ justify-content:center;
+}
+.modal.show{display:flex}
+.modal-box{
+ width:100%;
+ max-width:650px;
+ max-height:92vh;
+ overflow-y:auto;
+ background:var(--panel);
+ padding:22px;
+ border-radius:25px 25px 0 0;
+}
+.modal-box h2{margin-top:0}
+.field{
+ width:100%;
+ padding:14px;
+ background:#101a14;
+ color:white;
+ border:1px solid #394b3d;
+ border-radius:12px;
+ margin:8px 0 14px;
+ outline:none;
+}
+.label{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:10px}
 .actions button{flex:1}
-nav{position:fixed;bottom:0;left:0;right:0;background:#17251c;display:flex;justify-content:space-around;padding:17px}
-nav span{font-size:12px;color:#a5f2b5}
-main{padding-bottom:80px}
+.secondary{
+ border:0;
+ background:#35463a;
+ color:white;
+ border-radius:13px;
+ padding:13px;
+}
+.scanner{
+ display:none;
+ margin:12px 0;
+}
+.scanner video{
+ width:100%;
+ border-radius:15px;
+ background:#000;
+}
+.scan-status{
+ font-size:13px;
+ color:var(--green);
+ margin:10px 0;
+}
+.preview{
+ display:none;
+ width:80px;
+ height:80px;
+ object-fit:contain;
+ background:white;
+ border-radius:12px;
+ margin-bottom:12px;
+}
+.toast{
+ position:fixed;
+ bottom:85px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#263b2d;
+ color:white;
+ padding:13px 20px;
+ border-radius:13px;
+ display:none;
+ z-index:20;
+ max-width:90%;
+ text-align:center;
+}
+@media(min-width:600px){
+ .modal{align-items:center;padding:20px}
+ .modal-box{border-radius:24px}
+}
 </style>
 </head>
+
 <body>
-<main>
+<div class="app">
+
 <header>
  <div class="logo">Isrof<span>Yo‘q.</span></div>
- <div class="profile">👤</div>
+ <div class="avatar">👤</div>
 </header>
 
 <h1>Salom! 👋</h1>
-<div class="muted">Bugun mahsulotlaringiz qanday holatda?</div>
+<p class="muted">Oziq-ovqatlaringizni aqlli boshqaring.</p>
 
 <div class="stats">
- <div class="card">
-  <div class="muted">Jami mahsulotlar</div>
-  <div class="number" id="total">0</div>
+ <div class="stat">
+  <span class="muted">Jami mahsulotlar</span>
+  <strong id="total" class="green">0</strong>
  </div>
- <div class="card">
-  <div class="muted">Tez orada tugaydi</div>
-  <div class="number warning" id="urgent">0</div>
+ <div class="stat">
+  <span class="muted">Muddati yaqin</span>
+  <strong id="urgent" class="yellow">0</strong>
  </div>
- <div class="card">
-  <div class="muted">Saqlab qolingan</div>
-  <div class="number green" id="saved">0</div>
+ <div class="stat">
+  <span class="muted">Muddati o'tgan</span>
+  <strong id="expired" class="red">0</strong>
  </div>
- <div class="card">
-  <div class="muted">Muzlatkich holati</div>
-  <div class="number green" id="health">100%</div>
+ <div class="stat">
+  <span class="muted">Saqlangan mahsulot</span>
+  <strong id="saved" class="green">0</strong>
  </div>
 </div>
 
 <div class="section">
  <div>
-  <b>Mening mahsulotlarim</b>
-  <div class="muted">Uy zaxirangiz</div>
+  <h2>Mening mahsulotlarim</h2>
+  <div class="muted">Barcha oziq-ovqatlaringiz</div>
  </div>
- <button class="add" onclick="openModal()">+ Qo‘shish</button>
+ <button class="primary" onclick="openModal()">+ Qo‘shish</button>
 </div>
 
-<input id="search" placeholder="🔍 Mahsulot qidirish..." oninput="render()">
+<input
+ class="search"
+ id="search"
+ placeholder="🔍 Mahsulot qidirish..."
+ oninput="render()">
+
 <div id="products"></div>
-</main>
+</div>
 
 <nav>
- <span>🏠 Bosh sahifa</span>
- <span>📦 Mahsulotlar</span>
- <span>🍲 Retseptlar</span>
- <span>👤 Profil</span>
+ <button class="active" onclick="showHome()">🏠<br>Bosh sahifa</button>
+ <button onclick="openModal()">📦<br>Qo‘shish</button>
+ <button onclick="showRecipes()">🍲<br>Retseptlar</button>
+ <button onclick="showStats()">📊<br>Statistika</button>
 </nav>
 
 <div class="modal" id="modal">
- <div class="modalbox">
-  <h2>Mahsulot qo‘shish</h2>
-  <input id="name" placeholder="Mahsulot nomi">
-  <input id="barcode" placeholder="Barcode raqami">
-  <button class="add" onclick="scan()">📷 Skanerlash</button>
-  <input id="date" type="date">
-  <input id="quantity" placeholder="Miqdori (masalan: 2 dona)">
+ <div class="modal-box">
+  <h2>📦 Mahsulot qo‘shish</h2>
+
+  <div class="scanner" id="scanner">
+   <video id="video" autoplay playsinline muted></video>
+   <div class="scan-status" id="scanStatus">
+    Kameraga barcode ko‘rsating...
+   </div>
+   <button class="secondary" onclick="stopScanner()">
+    Kamerani yopish
+   </button>
+  </div>
+
+  <button class="primary" onclick="startScanner()">
+   📷 Barcode skanerlash
+  </button>
+
+  <p class="label">Mahsulot nomi</p>
+  <input class="field" id="name" placeholder="Masalan: Sut">
+
+  <p class="label">Barcode raqami</p>
+  <input class="field" id="barcode" placeholder="Barcode">
+
+  <img id="preview" class="preview" alt="Mahsulot rasmi">
+
+  <p class="label">Miqdori</p>
+  <input class="field" id="quantity" placeholder="Masalan: 2 dona">
+
+  <p class="label">Yaroqlilik muddati</p>
+  <input class="field" id="date" type="date">
+
   <div class="actions">
-   <button class="close" onclick="closeModal()">Yopish</button>
-   <button class="add" onclick="addProduct()">Saqlash</button>
+   <button class="secondary" onclick="closeModal()">Bekor qilish</button>
+   <button class="primary" onclick="addProduct()">Saqlash</button>
   </div>
  </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-let products=JSON.parse(localStorage.getItem("products")||"[]");
+const KEY="isrofyok_products_v2";
+
+let products=JSON.parse(localStorage.getItem(KEY)||"[]");
+let controls=null;
+let reader=null;
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(products));
+}
+
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;
+ t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
+}
 
 function openModal(){
- document.getElementById("modal").style.display="flex";
+ document.getElementById("modal").classList.add("show");
 }
+
 function closeModal(){
- document.getElementById("modal").style.display="none";
-}
-function addProduct(){
- const name=document.getElementById("name").value.trim();
- const barcode=document.getElementById("barcode").value.trim();
- const date=document.getElementById("date").value;
- const quantity=document.getElementById("quantity").value.trim();
-
- if(!name||!date){alert("Mahsulot nomi va muddatini kiriting!");return;}
-
- products.push({
-  id:Date.now(),name,barcode,date,quantity
- });
-
- localStorage.setItem("products",JSON.stringify(products));
- ["name","barcode","date","quantity"].forEach(id=>document.getElementById(id).value="");
- closeModal();
- render();
+ stopScanner();
+ document.getElementById("modal").classList.remove("show");
 }
 
 function daysLeft(date){
- const now=new Date();
- now.setHours(0,0,0,0);
+ const today=new Date();
+ today.setHours(0,0,0,0);
  const end=new Date(date+"T00:00:00");
- return Math.ceil((end-now)/86400000);
+ return Math.ceil((end-today)/86400000);
+}
+
+function getStatus(date){
+ const days=daysLeft(date);
+ if(days<0)return {text:"Muddati o'tgan",color:"red"};
+ if(days===0)return {text:"Bugun tugaydi",color:"red"};
+ if(days<=3)return {text:days+" kun qoldi",color:"yellow"};
+ return {text:days+" kun qoldi",color:"green"};
+}
+
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
 }
 
 function render(){
  const query=document.getElementById("search").value.toLowerCase();
- const list=document.getElementById("products");
- list.innerHTML="";
 
- products.filter(p=>p.name.toLowerCase().includes(query))
- .forEach(p=>{
-  const days=daysLeft(p.date);
-  const status=days<0?"Muddati o‘tgan":days===0?"Bugun tugaydi":days<=3?"Tez orada tugaydi":days+" kun qoldi";
+ const filtered=products.filter(p=>
+  p.name.toLowerCase().includes(query)||
+  (p.barcode||"").includes(query)
+ );
 
-  list.innerHTML+=`
-  <div class="product">
-   <div>
-    <b>${escapeHTML(p.name)}</b><br>
-    <small>${escapeHTML(p.quantity||"Miqdor kiritilmagan")}</small><br>
-    <span class="tag">${escapeHTML(status)}</span>
-   </div>
-   <button class="close" onclick="removeProduct(${p.id})">✕</button>
-  </div>`;
- });
+ const container=document.getElementById("products");
 
- const urgent=products.filter(p=>daysLeft(p.date)<=3).length;
  document.getElementById("total").textContent=products.length;
- document.getElementById("urgent").textContent=urgent;
- document.getElementById("saved").textContent=0;
- document.getElementById("health").textContent=
- products.length?Math.round((products.filter(p=>daysLeft(p.date)>3).length/products.length)*100)+"%":"100%";
+ document.getElementById("urgent").textContent=
+ products.filter(p=>daysLeft(p.date)>=0&&daysLeft(p.date)<=3).length;
+ document.getElementById("expired").textContent=
+ products.filter(p=>daysLeft(p.date)<0).length;
+
+ if(filtered.length===0){
+  container.innerHTML=`
+   <div class="empty">
+    <div style="font-size:40px">🥬</div>
+    <h3>Mahsulotlar topilmadi</h3>
+    <p>Yangi mahsulot qo‘shish uchun + Qo‘shish tugmasini bosing.</p>
+   </div>`;
+  return;
+ }
+
+ container.innerHTML=filtered.map(p=>{
+  const status=getStatus(p.date);
+  return `
+   <div class="product">
+    ${p.image?`<img src="${escapeHTML(p.image)}" alt="">`:`<div style="font-size:35px">🥗</div>`}
+    <div class="product-info">
+     <b>${escapeHTML(p.name)}</b>
+     <small>${escapeHTML(p.quantity||"Miqdor ko‘rsatilmagan")}</small><br>
+     <small>${escapeHTML(p.date)}</small><br>
+     <span class="status ${status.color}">${status.text}</span>
+    </div>
+    <button class="delete" onclick="removeProduct(${p.id})">✕</button>
+   </div>`;
+ }).join("");
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+async function lookupProduct(code){
+ const status=document.getElementById("scanStatus");
+ status.textContent="Mahsulot bazadan qidirilmoqda...";
+
+ try{
+  const url="https://world.openfoodfacts.org/api/v2/product/"+
+   encodeURIComponent(code)+
+   ".json?fields=product_name,brands,image_url,quantity";
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Server xatosi");
+
+  const data=await response.json();
+
+  if(data.status!==1){
+   status.textContent="Mahsulot topilmadi. Qo‘lda kiriting.";
+   return;
+  }
+
+  const p=data.product;
+
+  document.getElementById("name").value=p.product_name||"";
+  document.getElementById("quantity").value=p.quantity||"";
+
+  if(p.image_url){
+   const preview=document.getElementById("preview");
+   preview.src=p.image_url;
+   preview.style.display="block";
+  }
+
+  status.textContent="✓ Mahsulot topildi: "+(p.product_name||code);
+  toast("Mahsulot aniqlandi!");
+
+ }catch(e){
+  status.textContent="Internet yoki baza xatosi. Qo‘lda kiriting.";
+ }
+}
+
+async function startScanner(){
+ const status=document.getElementById("scanStatus");
+ const scanner=document.getElementById("scanner");
+ scanner.style.display="block";
+
+ try{
+  if(!window.isSecureContext){
+   throw new Error("HTTPS orqali oching.");
+  }
+
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error("Brauzer kamera funksiyasini qo‘llamaydi.");
+  }
+
+  if(!window.ZXingBrowser){
+   throw new Error("Skaner kutubxonasi yuklanmadi.");
+  }
+
+  reader=new ZXingBrowser.BrowserMultiFormatReader();
+
+  status.textContent="Kamera ochilmoqda...";
+
+  controls=await reader.decodeFromVideoDevice(
+   undefined,
+   document.getElementById("video"),
+   async (result)=>{
+    if(!result)return;
+
+    const code=result.getText();
+
+    if(controls){
+     controls.stop();
+     controls=null;
+    }
+
+    document.getElementById("barcode").value=code;
+    status.textContent="Barcode: "+code;
+
+    await lookupProduct(code);
+   }
+  );
+
+  status.textContent="Barcode kameraga ko‘rsating.";
+
+ }catch(error){
+  status.textContent=error.message||"Kamerani ochib bo‘lmadi.";
+ }
+}
+
+function stopScanner(){
+ if(controls){
+  controls.stop();
+  controls=null;
+ }
+ const video=document.getElementById("video");
+ if(video.srcObject){
+  video.srcObject.getTracks().forEach(t=>t.stop());
+  video.srcObject=null;
+ }
+ document.getElementById("scanner").style.display="none";
+}
+
+function addProduct(){
+ const name=document.getElementById("name").value.trim();
+ const barcode=document.getElementById("barcode").value.trim();
+ const quantity=document.getElementById("quantity").value.trim();
+ const date=document.getElementById("date").value;
+
+ if(!name||!date){
+  toast("Mahsulot nomi va muddatini kiriting!");
+  return;
+ }
+
+ if(daysLeft(date)<0){
+  toast("O‘tgan sanani tanlamang!");
+  return;
+ }
+
+ products.push({
+  id:Date.now(),
+  name,
+  barcode,
+  quantity,
+  date,
+  image:document.getElementById("preview").src.startsWith("http")
+   ?document.getElementById("preview").src:""
+ });
+
+ saveData();
+ clearForm();
+ closeModal();
+ render();
+ toast("Mahsulot saqlandi!");
+}
+
+function clearForm(){
+ ["name","barcode","quantity","date"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("preview").style.display="none";
+ document.getElementById("preview").src="";
 }
 
 function removeProduct(id){
+ if(!confirm("Mahsulotni o‘chirmoqchimisiz?"))return;
  products=products.filter(p=>p.id!==id);
- localStorage.setItem("products",JSON.stringify(products));
+ saveData();
  render();
+ toast("Mahsulot o‘chirildi");
 }
 
-async function scan(){
- if(!("BarcodeDetector" in window)){
-  alert("Brauzeringiz barcode skanerlashni qo‘llamaydi. Keyingi versiyada boshqa skaner usulini qo‘shamiz.");
-  return;
- }
- try{
-  const detector=new BarcodeDetector({
-   formats:["ean_13","ean_8","upc_a","upc_e"]
-  });
-  const stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:"environment"}
-  });
-  const video=document.createElement("video");
-  video.srcObject=stream;
-  await video.play();
-  const scanWindow=window.open("","_self");
-  alert("Skanerlash kamerasi tayyor emas. Keyingi bosqichda alohida kamera oynasini yaratamiz.");
-  stream.getTracks().forEach(t=>t.stop());
- }catch(e){
-  alert("Kameraga ruxsat berilmadi yoki kamera ochilmadi.");
- }
+function showHome(){
+ document.getElementById("search").value="";
+ render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showRecipes(){
+ toast("Retseptlar bo‘limi keyingi bosqichda!");
+}
+
+function showStats(){
+ const expired=products.filter(p=>daysLeft(p.date)<0).length;
+ const safe=products.length-expired;
+ alert(
+  "ISROFYO‘Q STATISTIKASI\n\n"+
+  "Jami mahsulot: "+products.length+
+  "\nMuddati o'tgan: "+expired+
+  "\nMuddati o'tmagan: "+safe
+ );
 }
 
 render();
