@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b16">
+<title>IsrofYo‘q</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b16;color:#f4f8f4;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:800;color:#a5f2b5}
+.logo span{color:white}
+.profile{background:#26372e;padding:12px;border-radius:50%}
+h1{font-size:29px;margin:30px 0 5px}
+.muted{color:#9aada0;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.card{background:#1d2b23;padding:18px;border-radius:20px}
+.number{font-size:28px;font-weight:bold;margin-top:12px}
+.green{color:#9df1ad}
+.warning{color:#ffca75}
+.section{display:flex;justify-content:space-between;align-items:center;margin:25px 0 14px}
+button{border:0;cursor:pointer;font-weight:bold}
+.add{background:#a5f2b5;color:#122018;padding:14px 18px;border-radius:14px}
+.product{background:#1d2b23;border-radius:17px;padding:15px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}
+.product small{color:#aabbb0}
+.tag{font-size:11px;color:#a5f2b5}
+input{width:100%;padding:14px;background:#1d2b23;color:white;border:1px solid #34473a;border-radius:12px;margin:8px 0}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}
+.modalbox{background:#1d2b23;padding:22px;border-radius:22px;width:100%;max-width:420px}
+.close{background:#34473a;color:white;padding:12px;border-radius:10px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#17251c;display:flex;justify-content:space-around;padding:17px}
+nav span{font-size:12px;color:#a5f2b5}
+main{padding-bottom:80px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">Isrof<span>Yo‘q.</span></div>
+ <div class="profile">👤</div>
+</header>
+
+<h1>Salom! 👋</h1>
+<div class="muted">Bugun mahsulotlaringiz qanday holatda?</div>
+
+<div class="stats">
+ <div class="card">
+  <div class="muted">Jami mahsulotlar</div>
+  <div class="number" id="total">0</div>
+ </div>
+ <div class="card">
+  <div class="muted">Tez orada tugaydi</div>
+  <div class="number warning" id="urgent">0</div>
+ </div>
+ <div class="card">
+  <div class="muted">Saqlab qolingan</div>
+  <div class="number green" id="saved">0</div>
+ </div>
+ <div class="card">
+  <div class="muted">Muzlatkich holati</div>
+  <div class="number green" id="health">100%</div>
+ </div>
+</div>
+
+<div class="section">
+ <div>
+  <b>Mening mahsulotlarim</b>
+  <div class="muted">Uy zaxirangiz</div>
+ </div>
+ <button class="add" onclick="openModal()">+ Qo‘shish</button>
+</div>
+
+<input id="search" placeholder="🔍 Mahsulot qidirish..." oninput="render()">
+<div id="products"></div>
+</main>
+
+<nav>
+ <span>🏠 Bosh sahifa</span>
+ <span>📦 Mahsulotlar</span>
+ <span>🍲 Retseptlar</span>
+ <span>👤 Profil</span>
+</nav>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <h2>Mahsulot qo‘shish</h2>
+  <input id="name" placeholder="Mahsulot nomi">
+  <input id="barcode" placeholder="Barcode raqami">
+  <button class="add" onclick="scan()">📷 Skanerlash</button>
+  <input id="date" type="date">
+  <input id="quantity" placeholder="Miqdori (masalan: 2 dona)">
+  <div class="actions">
+   <button class="close" onclick="closeModal()">Yopish</button>
+   <button class="add" onclick="addProduct()">Saqlash</button>
+  </div>
+ </div>
+</div>
+
+<script>
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+
+function openModal(){
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+function addProduct(){
+ const name=document.getElementById("name").value.trim();
+ const barcode=document.getElementById("barcode").value.trim();
+ const date=document.getElementById("date").value;
+ const quantity=document.getElementById("quantity").value.trim();
+
+ if(!name||!date){alert("Mahsulot nomi va muddatini kiriting!");return;}
+
+ products.push({
+  id:Date.now(),name,barcode,date,quantity
+ });
+
+ localStorage.setItem("products",JSON.stringify(products));
+ ["name","barcode","date","quantity"].forEach(id=>document.getElementById(id).value="");
+ closeModal();
+ render();
+}
+
+function daysLeft(date){
+ const now=new Date();
+ now.setHours(0,0,0,0);
+ const end=new Date(date+"T00:00:00");
+ return Math.ceil((end-now)/86400000);
+}
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const list=document.getElementById("products");
+ list.innerHTML="";
+
+ products.filter(p=>p.name.toLowerCase().includes(query))
+ .forEach(p=>{
+  const days=daysLeft(p.date);
+  const status=days<0?"Muddati o‘tgan":days===0?"Bugun tugaydi":days<=3?"Tez orada tugaydi":days+" kun qoldi";
+
+  list.innerHTML+=`
+  <div class="product">
+   <div>
+    <b>${escapeHTML(p.name)}</b><br>
+    <small>${escapeHTML(p.quantity||"Miqdor kiritilmagan")}</small><br>
+    <span class="tag">${escapeHTML(status)}</span>
+   </div>
+   <button class="close" onclick="removeProduct(${p.id})">✕</button>
+  </div>`;
+ });
+
+ const urgent=products.filter(p=>daysLeft(p.date)<=3).length;
+ document.getElementById("total").textContent=products.length;
+ document.getElementById("urgent").textContent=urgent;
+ document.getElementById("saved").textContent=0;
+ document.getElementById("health").textContent=
+ products.length?Math.round((products.filter(p=>daysLeft(p.date)>3).length/products.length)*100)+"%":"100%";
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function removeProduct(id){
+ products=products.filter(p=>p.id!==id);
+ localStorage.setItem("products",JSON.stringify(products));
+ render();
+}
+
+async function scan(){
+ if(!("BarcodeDetector" in window)){
+  alert("Brauzeringiz barcode skanerlashni qo‘llamaydi. Keyingi versiyada boshqa skaner usulini qo‘shamiz.");
+  return;
+ }
+ try{
+  const detector=new BarcodeDetector({
+   formats:["ean_13","ean_8","upc_a","upc_e"]
+  });
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"}
+  });
+  const video=document.createElement("video");
+  video.srcObject=stream;
+  await video.play();
+  const scanWindow=window.open("","_self");
+  alert("Skanerlash kamerasi tayyor emas. Keyingi bosqichda alohida kamera oynasini yaratamiz.");
+  stream.getTracks().forEach(t=>t.stop());
+ }catch(e){
+  alert("Kameraga ruxsat berilmadi yoki kamera ochilmadi.");
+ }
+}
+
+render();
+</script>
+</body>
+</html>
